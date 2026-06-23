@@ -1,0 +1,374 @@
+:root {
+  color-scheme: light;
+  --ink: #17212b;
+  --muted: #5f6d78;
+  --panel: #ffffff;
+  --line: #d8e0e6;
+  --blue: #1e6f9f;
+  --green: #31805a;
+  --gold: #bd7b17;
+  --red: #ba4f4f;
+  --violet: #7056a8;
+  --bg: #edf4f6;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background:
+    radial-gradient(circle at 18% 14%, rgba(49, 128, 90, 0.13), transparent 28%),
+    linear-gradient(135deg, #f7fbfb 0%, var(--bg) 100%);
+}
+
+button {
+  font: inherit;
+}
+
+.app-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 390px;
+  gap: 18px;
+  min-height: 100vh;
+  padding: 18px;
+}
+
+.map-panel,
+.info-panel {
+  min-width: 0;
+}
+
+.map-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 6px 4px 0;
+}
+
+.eyebrow {
+  margin: 0 0 4px;
+  color: var(--green);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+h1,
+h2 {
+  margin: 0;
+  letter-spacing: 0;
+}
+
+h1 {
+  font-size: clamp(1.9rem, 3vw, 3.1rem);
+  line-height: 1;
+}
+
+h2 {
+  font-size: 1.08rem;
+}
+
+.mode-switch {
+  display: inline-grid;
+  grid-template-columns: repeat(2, minmax(92px, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.75);
+}
+
+.mode-button {
+  min-height: 40px;
+  border: 0;
+  border-radius: 6px;
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+}
+
+.mode-button.active {
+  color: #ffffff;
+  background: var(--blue);
+}
+
+.map-stage {
+  position: relative;
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 620px;
+  border: 1px solid rgba(115, 139, 153, 0.28);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+#indiaMap {
+  display: block;
+  width: min(100%, 1060px);
+  height: auto;
+  max-height: min(78vh, 760px);
+}
+
+.paper {
+  fill: #ffffff;
+}
+
+.original-map {
+  pointer-events: none;
+}
+
+.state {
+  fill-opacity: 0.01;
+  stroke: rgba(255, 255, 255, 0);
+  stroke-width: 1.2;
+  cursor: pointer;
+  transition: fill-opacity 160ms ease, stroke 160ms ease, stroke-width 160ms ease, opacity 160ms ease, filter 160ms ease;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.state:hover,
+.state.active {
+  fill-opacity: 0.5;
+  stroke: #ffffff;
+  stroke-width: 2.1;
+  filter: drop-shadow(0 6px 8px rgba(21, 51, 72, 0.24));
+}
+
+.state.dimmed {
+  opacity: 0.4;
+}
+
+.state-label {
+  pointer-events: none;
+  fill: #ffffff;
+  opacity: 0;
+  font-size: 8px;
+  font-weight: 800;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: rgba(4, 61, 102, 0.82);
+  stroke-width: 2px;
+  stroke-linejoin: round;
+  transition: opacity 160ms ease;
+}
+
+.state-label.active-label {
+  opacity: 1;
+}
+
+.small-label {
+  font-size: 6px;
+}
+
+.border-path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 3.2;
+  cursor: pointer;
+  opacity: 0.92;
+  transition: stroke-width 160ms ease, opacity 160ms ease;
+}
+
+.border-path:hover,
+.border-path.active {
+  stroke-width: 5.8;
+  opacity: 1;
+}
+
+.border-label {
+  pointer-events: none;
+  fill: #273847;
+  font-size: 7px;
+  font-weight: 800;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: rgba(255, 255, 255, 0.78);
+  stroke-width: 2px;
+}
+
+.state-layer-hidden .state {
+  opacity: 0.22;
+}
+
+.border-layer {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease;
+}
+
+.borders-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.map-note {
+  position: absolute;
+  left: 14px;
+  bottom: 12px;
+  max-width: min(620px, calc(100% - 28px));
+  padding: 9px 12px;
+  border-radius: 6px;
+  color: #244351;
+  background: rgba(255, 255, 255, 0.86);
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+
+.info-panel {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+}
+
+.selected-card,
+.study-section {
+  border: 1px solid rgba(115, 139, 153, 0.25);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 16px 38px rgba(38, 50, 63, 0.09);
+}
+
+.selected-card {
+  padding: 22px;
+}
+
+#selectedTitle {
+  margin-bottom: 10px;
+  font-size: 1.75rem;
+  line-height: 1.1;
+}
+
+#selectedSummary {
+  margin: 0 0 18px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.fact-grid {
+  display: grid;
+  gap: 9px;
+  margin: 0;
+}
+
+.fact-grid div {
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.fact-grid dt {
+  color: var(--muted);
+  font-size: 0.84rem;
+  font-weight: 800;
+}
+
+.fact-grid dd {
+  margin: 0;
+  line-height: 1.4;
+}
+
+.study-section {
+  padding: 18px;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 50%;
+  color: white;
+  background: var(--green);
+  cursor: pointer;
+  font-weight: 900;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  border: 1px solid #ccd9df;
+  border-radius: 999px;
+  padding: 7px 10px;
+  color: #2f4653;
+  background: #f7fbfb;
+  font-size: 0.86rem;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.quiz-text {
+  margin: 10px 0 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+@media (max-width: 1080px) {
+  .app-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .info-panel {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .selected-card {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 720px) {
+  .app-shell {
+    padding: 10px;
+  }
+
+  .topbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .map-stage,
+  #indiaMap {
+    min-height: 0;
+  }
+
+  .info-panel {
+    grid-template-columns: 1fr;
+  }
+
+  .fact-grid div {
+    grid-template-columns: 1fr;
+    gap: 3px;
+  }
+}

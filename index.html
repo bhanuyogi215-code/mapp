@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>India Geography Map Trainer</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="map-panel" aria-label="Interactive India map">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">SSC Geography Practice</p>
+            <h1>India Map Trainer</h1>
+          </div>
+          <div class="mode-switch" role="group" aria-label="Map mode">
+            <button class="mode-button active" data-mode="states">States</button>
+            <button class="mode-button" data-mode="borders">Borders</button>
+          </div>
+        </header>
+
+        <div class="map-stage">
+          <svg id="indiaMap" viewBox="0 0 504 360" role="img" aria-labelledby="mapTitle mapDesc">
+            <title id="mapTitle">Clickable educational map of India</title>
+            <desc id="mapDesc">Click the India map or border lines to learn SSC geography facts.</desc>
+            <defs>
+              <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+                <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#26323f" flood-opacity="0.18" />
+              </filter>
+            </defs>
+            <rect class="paper" width="504" height="360" />
+            <image class="original-map" href="./india-original-map.jpg" x="0" y="0" width="504" height="360" preserveAspectRatio="xMidYMid meet" />
+            <g id="borderLayer" class="border-layer"></g>
+            <g id="stateLayer" filter="url(#softShadow)"></g>
+            <g id="labelLayer"></g>
+          </svg>
+          <div class="map-note">Original map image with fitted learning overlays. PoK is shown as part of India for this tool.</div>
+        </div>
+      </section>
+
+      <aside class="info-panel">
+        <section class="selected-card" aria-live="polite">
+          <p class="eyebrow" id="selectedType">Tap the map</p>
+          <h2 id="selectedTitle">Choose a state or border</h2>
+          <p id="selectedSummary">Use States mode for capitals, rivers, crops, minerals, parks, and SSC memory cues. Use Borders mode for international boundaries and coastline lengths.</p>
+          <dl class="fact-grid" id="factGrid"></dl>
+        </section>
+
+        <section class="study-section">
+          <div class="section-head">
+            <h2>Quick SSC List</h2>
+            <button id="quizButton" class="icon-button" title="Ask a random question" aria-label="Ask a random question">?</button>
+          </div>
+          <div class="chips" id="quickChips"></div>
+        </section>
+
+        <section class="study-section">
+          <h2>Memory Question</h2>
+          <p id="quizQuestion" class="quiz-text">Click the question button for quick recall practice.</p>
+        </section>
+      </aside>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
