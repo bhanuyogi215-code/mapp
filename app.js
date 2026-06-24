@@ -152,15 +152,21 @@ const questions = [
   "Which northeastern state has Loktak Lake?"
 ];
 
-const stateLayer = document.querySelector("#stateLayer");
-const labelLayer = document.querySelector("#labelLayer");
-const borderLayer = document.querySelector("#borderLayer");
-const factGrid = document.querySelector("#factGrid");
-const selectedType = document.querySelector("#selectedType");
-const selectedTitle = document.querySelector("#selectedTitle");
-const selectedSummary = document.querySelector("#selectedSummary");
-const quickChips = document.querySelector("#quickChips");
-const quizQuestion = document.querySelector("#quizQuestion");
+function requireElement(selector) {
+  const el = document.querySelector(selector);
+  if (!el) throw new Error(`Required element not found: ${selector}`);
+  return el;
+}
+
+const stateLayer = requireElement("#stateLayer");
+const labelLayer = requireElement("#labelLayer");
+const borderLayer = requireElement("#borderLayer");
+const factGrid = requireElement("#factGrid");
+const selectedType = requireElement("#selectedType");
+const selectedTitle = requireElement("#selectedTitle");
+const selectedSummary = requireElement("#selectedSummary");
+const quickChips = requireElement("#quickChips");
+const quizQuestion = requireElement("#quizQuestion");
 
 let activeState = null;
 let activeBorder = null;
@@ -202,9 +208,13 @@ function addFact(label, value) {
 }
 
 function selectState(id) {
+  const item = stateData.find((state) => state.id === id);
+  if (!item) {
+    console.error(`selectState: unknown state id "${id}"`);
+    return;
+  }
   activeState = id;
   activeBorder = null;
-  const item = stateData.find((state) => state.id === id);
   document.querySelectorAll(".state").forEach((node) => {
     node.classList.toggle("active", node.dataset.id === id);
     node.classList.toggle("dimmed", node.dataset.id !== id && currentMode === "states");
@@ -225,9 +235,13 @@ function selectState(id) {
 }
 
 function selectBorder(id) {
+  const item = borderData.find((border) => border.id === id);
+  if (!item) {
+    console.error(`selectBorder: unknown border id "${id}"`);
+    return;
+  }
   activeBorder = id;
   activeState = null;
-  const item = borderData.find((border) => border.id === id);
   document.querySelectorAll(".state").forEach((node) => {
     node.classList.remove("active");
     node.classList.add("dimmed");
@@ -273,7 +287,10 @@ function renderStates() {
     path.setAttribute("aria-label", state.name);
     path.addEventListener("click", () => selectState(state.id));
     path.addEventListener("keydown", (event) => {
-      if (event.key === "Enter" || event.key === " ") selectState(state.id);
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        selectState(state.id);
+      }
     });
     stateLayer.append(path);
 
@@ -299,7 +316,10 @@ function renderBorders() {
     path.setAttribute("aria-label", `${border.name}, ${border.length}`);
     path.addEventListener("click", () => selectBorder(border.id));
     path.addEventListener("keydown", (event) => {
-      if (event.key === "Enter" || event.key === " ") selectBorder(border.id);
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        selectBorder(border.id);
+      }
     });
     borderLayer.append(path);
 
@@ -328,16 +348,26 @@ function renderChips() {
   });
 }
 
-document.querySelectorAll(".mode-button").forEach((button) => {
-  button.addEventListener("click", () => setMode(button.dataset.mode));
-});
+try {
+  document.querySelectorAll(".mode-button").forEach((button) => {
+    button.addEventListener("click", () => setMode(button.dataset.mode));
+  });
 
-document.querySelector("#quizButton").addEventListener("click", () => {
-  const index = Math.floor(Math.random() * questions.length);
-  quizQuestion.textContent = questions[index];
-});
+  requireElement("#quizButton").addEventListener("click", () => {
+    const index = Math.floor(Math.random() * questions.length);
+    quizQuestion.textContent = questions[index];
+  });
 
-renderBorders();
-renderStates();
-renderChips();
-selectState("rajasthan");
+  renderBorders();
+  renderStates();
+  renderChips();
+  selectState("rajasthan");
+} catch (error) {
+  console.error("Map Trainer failed to initialise:", error);
+  document.body.insertAdjacentHTML(
+    "afterbegin",
+    `<div style="padding:20px;background:#ba4f4f;color:#fff;font-weight:700;text-align:center">
+      The map could not load. Please refresh the page or check the browser console for details.
+    </div>`
+  );
+}
