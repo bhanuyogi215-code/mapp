@@ -1,0 +1,14 @@
+{
+  "name": "mapp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "India Geography Map Trainer",
+  "scripts": {
+    "test": "jest --coverage",
+    "test:watch": "jest --watchAll"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "jest-environment-jsdom": "^29.7.0"
+  }
+}
