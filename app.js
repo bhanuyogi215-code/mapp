@@ -1,3 +1,5 @@
+"use strict";
+(() => {
 const stateData = [
   { id: "pok", name: "PoK / Gilgit-Baltistan", short: "PoK", x: 315, y: 70, w: 130, h: 58, color: "#6f7fa8", type: "Claimed area", capital: "Shown with Jammu and Kashmir", facts: "Important for map marking: India shows this region within the Union Territory of Jammu and Kashmir.", rivers: "Indus system", cue: "Northern claimed area in India's official territorial claim." },
   { id: "jk", name: "Jammu and Kashmir", short: "J&K", x: 332, y: 128, w: 124, h: 64, color: "#5f78a8", type: "UT", capital: "Srinagar / Jammu", facts: "Himalayas, Kashmir valley, saffron, tourism, Line of Control.", rivers: "Jhelum, Chenab", cue: "Remember: Jhelum flows through Kashmir." },
@@ -341,3 +343,4 @@ renderBorders();
 renderStates();
 renderChips();
 selectState("rajasthan");
+})();
