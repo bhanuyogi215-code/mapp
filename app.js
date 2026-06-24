@@ -166,6 +166,47 @@ let activeState = null;
 let activeBorder = null;
 let currentMode = "states";
 
+// ─── Shared Utilities ────────────────────────────────────────────────────────
+
+function createSVGElement(tag, attrs) {
+  const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [key, value] of Object.entries(attrs)) {
+    if (key === "dataset") {
+      for (const [dk, dv] of Object.entries(value)) el.dataset[dk] = dv;
+    } else {
+      el.setAttribute(key, value);
+    }
+  }
+  return el;
+}
+
+function addAccessibleClickListener(el, callback) {
+  el.addEventListener("click", callback);
+  el.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" || event.key === " ") callback();
+  });
+}
+
+function toggleClassByDataId(selector, className, activeId, addWhenMatch) {
+  document.querySelectorAll(selector).forEach((node) => {
+    node.classList.toggle(className, addWhenMatch ? node.dataset.id === activeId : node.dataset.id !== activeId);
+  });
+}
+
+function clearClass(selector, className) {
+  document.querySelectorAll(selector).forEach((node) => node.classList.remove(className));
+}
+
+function updateInfoPanel(type, title, summary, facts) {
+  selectedType.textContent = type;
+  selectedTitle.textContent = title;
+  selectedSummary.textContent = summary;
+  factGrid.replaceChildren();
+  facts.forEach(([label, value]) => addFact(label, value));
+}
+
+// ─── Geometry ────────────────────────────────────────────────────────────────
+
 function roundedHexPath(x, y, w, h) {
   const r = Math.min(22, w * 0.18, h * 0.28);
   const left = x;
@@ -191,6 +232,8 @@ function statePath(state) {
   return state.shape || roundedHexPath(state.x, state.y, state.w, state.h);
 }
 
+// ─── Fact Grid ───────────────────────────────────────────────────────────────
+
 function addFact(label, value) {
   const row = document.createElement("div");
   const dt = document.createElement("dt");
@@ -201,6 +244,8 @@ function addFact(label, value) {
   factGrid.append(row);
 }
 
+// ─── Selection Logic ─────────────────────────────────────────────────────────
+
 function selectState(id) {
   activeState = id;
   activeBorder = null;
@@ -210,40 +255,40 @@ function selectState(id) {
     node.classList.toggle("dimmed", node.dataset.id !== id && currentMode === "states");
     if (node.dataset.id === id) stateLayer.append(node);
   });
+  toggleClassByDataId(".state-label", "active-label", id, true);
   document.querySelectorAll(".state-label").forEach((node) => {
-    node.classList.toggle("active-label", node.dataset.id === id);
     if (node.dataset.id === id) labelLayer.append(node);
   });
-  document.querySelectorAll(".border-path").forEach((node) => node.classList.remove("active"));
-  selectedType.textContent = `${item.type} selected`;
-  selectedTitle.textContent = item.name;
-  selectedSummary.textContent = item.facts;
-  factGrid.replaceChildren();
-  addFact("Capital", item.capital);
-  addFact("Rivers", item.rivers);
-  addFact("Memory cue", item.cue);
+  clearClass(".border-path", "active");
+  updateInfoPanel(
+    `${item.type} selected`,
+    item.name,
+    item.facts,
+    [["Capital", item.capital], ["Rivers", item.rivers], ["Memory cue", item.cue]]
+  );
 }
 
 function selectBorder(id) {
   activeBorder = id;
   activeState = null;
   const item = borderData.find((border) => border.id === id);
-  document.querySelectorAll(".state").forEach((node) => {
-    node.classList.remove("active");
-    node.classList.add("dimmed");
-  });
-  document.querySelectorAll(".state-label").forEach((node) => node.classList.remove("active-label"));
-  document.querySelectorAll(".border-path").forEach((node) => {
-    node.classList.toggle("active", node.dataset.id === id);
-  });
-  selectedType.textContent = "Boundary selected";
-  selectedTitle.textContent = item.name;
-  selectedSummary.textContent = item.note;
-  factGrid.replaceChildren();
-  addFact("Length", item.length);
-  addFact("SSC point", item.id === "bangladesh" ? "Longest international border of India." : "Mark this in border-length questions.");
-  addFact("Map cue", item.name.replace("India-", ""));
+  clearClass(".state", "active");
+  document.querySelectorAll(".state").forEach((node) => node.classList.add("dimmed"));
+  clearClass(".state-label", "active-label");
+  toggleClassByDataId(".border-path", "active", id, true);
+  updateInfoPanel(
+    "Boundary selected",
+    item.name,
+    item.note,
+    [
+      ["Length", item.length],
+      ["SSC point", item.id === "bangladesh" ? "Longest international border of India." : "Mark this in border-length questions."],
+      ["Map cue", item.name.replace("India-", "")]
+    ]
+  );
 }
+
+// ─── Mode Switching ──────────────────────────────────────────────────────────
 
 function setMode(mode) {
   currentMode = mode;
@@ -255,33 +300,34 @@ function setMode(mode) {
   if (mode === "borders") {
     selectBorder(activeBorder || "bangladesh");
   } else {
-    document.querySelectorAll(".border-path").forEach((node) => node.classList.remove("active"));
-    document.querySelectorAll(".state").forEach((node) => node.classList.remove("dimmed"));
+    clearClass(".border-path", "active");
+    clearClass(".state", "dimmed");
     if (activeState) selectState(activeState);
   }
 }
 
+// ─── Rendering ───────────────────────────────────────────────────────────────
+
 function renderStates() {
   stateData.forEach((state) => {
-    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    path.setAttribute("d", statePath(state));
-    path.setAttribute("fill", state.color);
-    path.setAttribute("class", "state");
-    path.dataset.id = state.id;
-    path.setAttribute("tabindex", "0");
-    path.setAttribute("role", "button");
-    path.setAttribute("aria-label", state.name);
-    path.addEventListener("click", () => selectState(state.id));
-    path.addEventListener("keydown", (event) => {
-      if (event.key === "Enter" || event.key === " ") selectState(state.id);
+    const path = createSVGElement("path", {
+      d: statePath(state),
+      fill: state.color,
+      class: "state",
+      tabindex: "0",
+      role: "button",
+      "aria-label": state.name,
+      dataset: { id: state.id }
     });
+    addAccessibleClickListener(path, () => selectState(state.id));
     stateLayer.append(path);
 
-    const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
-    text.setAttribute("x", state.x + state.w / 2);
-    text.setAttribute("y", state.y + state.h / 2 + 5);
-    text.setAttribute("class", `state-label ${state.w < 82 ? "small-label" : ""}`);
-    text.dataset.id = state.id;
+    const text = createSVGElement("text", {
+      x: state.x + state.w / 2,
+      y: state.y + state.h / 2 + 5,
+      class: `state-label ${state.w < 82 ? "small-label" : ""}`,
+      dataset: { id: state.id }
+    });
     text.textContent = state.short;
     labelLayer.append(text);
   });
@@ -289,24 +335,23 @@ function renderStates() {
 
 function renderBorders() {
   borderData.forEach((border) => {
-    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    path.setAttribute("d", border.path);
-    path.setAttribute("stroke", border.color);
-    path.setAttribute("class", "border-path");
-    path.dataset.id = border.id;
-    path.setAttribute("tabindex", "0");
-    path.setAttribute("role", "button");
-    path.setAttribute("aria-label", `${border.name}, ${border.length}`);
-    path.addEventListener("click", () => selectBorder(border.id));
-    path.addEventListener("keydown", (event) => {
-      if (event.key === "Enter" || event.key === " ") selectBorder(border.id);
+    const path = createSVGElement("path", {
+      d: border.path,
+      stroke: border.color,
+      class: "border-path",
+      tabindex: "0",
+      role: "button",
+      "aria-label": `${border.name}, ${border.length}`,
+      dataset: { id: border.id }
     });
+    addAccessibleClickListener(path, () => selectBorder(border.id));
     borderLayer.append(path);
 
-    const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
-    label.setAttribute("x", border.label[0]);
-    label.setAttribute("y", border.label[1]);
-    label.setAttribute("class", "border-label");
+    const label = createSVGElement("text", {
+      x: border.label[0],
+      y: border.label[1],
+      class: "border-label"
+    });
     label.textContent = border.length;
     borderLayer.append(label);
   });
@@ -318,15 +363,18 @@ function renderChips() {
     chip.className = "chip";
     chip.textContent = fact;
     chip.addEventListener("click", () => {
-      selectedType.textContent = "Quick fact";
-      selectedTitle.textContent = fact.split(":")[0];
-      selectedSummary.textContent = fact;
-      factGrid.replaceChildren();
-      addFact("Use", "One-line revision point for SSC geography.");
+      updateInfoPanel(
+        "Quick fact",
+        fact.split(":")[0],
+        fact,
+        [["Use", "One-line revision point for SSC geography."]]
+      );
     });
     quickChips.append(chip);
   });
 }
+
+// ─── Initialization ──────────────────────────────────────────────────────────
 
 document.querySelectorAll(".mode-button").forEach((button) => {
   button.addEventListener("click", () => setMode(button.dataset.mode));
