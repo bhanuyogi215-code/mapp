@@ -328,16 +328,43 @@ function renderChips() {
   });
 }
 
-document.querySelectorAll(".mode-button").forEach((button) => {
-  button.addEventListener("click", () => setMode(button.dataset.mode));
-});
+function init() {
+  document.querySelectorAll(".mode-button").forEach((button) => {
+    button.addEventListener("click", () => setMode(button.dataset.mode));
+  });
 
-document.querySelector("#quizButton").addEventListener("click", () => {
-  const index = Math.floor(Math.random() * questions.length);
-  quizQuestion.textContent = questions[index];
-});
+  document.querySelector("#quizButton").addEventListener("click", () => {
+    const index = Math.floor(Math.random() * questions.length);
+    quizQuestion.textContent = questions[index];
+  });
 
-renderBorders();
-renderStates();
-renderChips();
-selectState("rajasthan");
+  renderBorders();
+  renderStates();
+  renderChips();
+  selectState("rajasthan");
+}
+
+if (typeof document !== "undefined" && document.querySelector("#indiaMap")) {
+  init();
+}
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = {
+    stateData,
+    originalMapHotspots,
+    stateShapes,
+    borderData,
+    quickFacts,
+    questions,
+    roundedHexPath,
+    statePath,
+    addFact,
+    selectState,
+    selectBorder,
+    setMode,
+    renderStates,
+    renderBorders,
+    renderChips,
+    init,
+  };
+}
